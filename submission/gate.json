@@ -1,6 +1,6 @@
 {
- "max_mean_kld": null,
- "min_same_top_pct": null,
- "max_vi_drop_pts": null,
- "why": ""
+ "max_mean_kld": 0.05,
+ "min_same_top_pct": 90,
+ "max_vi_drop_pts": 5,
+ "why": "Theo mức ví dụ của README: mean KLD ≤ 0,05 và ≥ 90 % trùng token đầu so với BF16 nghĩa là phân phối gần như không đổi; tụt ≤ 5 điểm trên 30 task tiếng Việt (tối đa 1 câu sai thêm) vì trợ lý vận hành trả lời sai số liệu là lỗi trực tiếp với tài xế."
 }

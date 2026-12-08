@@ -14,9 +14,8 @@ from pathlib import Path
 def find(binary: str) -> str:
     """Find a llama.cpp binary: $LLAMA_BIN_DIR first, then PATH."""
     d = os.environ.get("LLAMA_BIN_DIR")
-    if d and (Path(d) / binary).exists():
-        return str(Path(d) / binary)
-    p = shutil.which(binary)
+    # which(path=d) also matches binary.exe on Windows
+    p = (shutil.which(binary, path=d) if d else None) or shutil.which(binary)
     if not p:
         raise SystemExit(
             f"Không tìm thấy {binary}. Cài llama.cpp (macOS: brew install llama.cpp; Linux/Windows: bản build sẵn "
@@ -66,7 +65,8 @@ def llama_server(model: str, port: int = 8792, ctx: int = 4096, parallel: int = 
             time.sleep(0.4)
         yield url, argv
     finally:
-        proc.send_signal(signal.SIGINT)
+        # Windows Popen only accepts SIGTERM/CTRL_* events; SIGINT raises ValueError
+        proc.terminate() if os.name == "nt" else proc.send_signal(signal.SIGINT)
         try:
             proc.wait(timeout=20)
         except subprocess.TimeoutExpired:
